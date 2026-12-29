@@ -84,7 +84,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
 <script>{
 const $=s=>document.querySelector(s),url=$('#url'),go=$('#go'),msg=$('#msg'),first=msg.textContent;
 // The extension marks this page when it is installed.
-const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.4.1';
+const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.4.2';
 const old=v=>v.split('.').map(Number).reduce((d,n,i)=>d||n-NEW.split('.')[i],0)<0;
 let recent=[];try{recent=JSON.parse(localStorage.getItem('recent'))||[]}catch{}
 const keep=()=>{try{localStorage.setItem('recent',JSON.stringify(recent))}catch{}};
@@ -94,7 +94,7 @@ function check(){
     if(!h)t='That is not a full link yet. It should start with https://';
     else if(/(^|\.)(linkedin|indeed)\./i.test(h))t='LinkedIn and Indeed don\'t allow automatic applying. Open the job there, choose "Apply on company site" and paste that link.';
     else if(/(^|\.)smartrecruiters\.com$/i.test(h))t='SmartRecruiters forms aren\'t supported yet.';
-    else if(!has()||old(has()))t=has()?'Your extension is out of date. Reload it in chrome://extensions, then reload this page.':'First add the extension to this Chrome (steps below), then reload this page.';
+    else if(!has()||old(has()))t=has()?'Your extension is out of date. Reload it in chrome://extensions, then reload this page.':'This browser doesn\'t have the extension. If you have a Job Autofill icon on your desktop, open that. Otherwise add the extension (steps below), then reload this page.';
     else{ok=true;t='Ready to start.'}}
   msg.textContent=t;msg.className=v&&!ok?'bad':'';go.setAttribute('aria-disabled',!ok);
   if(ok)go.href=v;else go.removeAttribute('href');
@@ -114,5 +114,10 @@ url.addEventListener('input',check);$('#clear').onclick=()=>{recent=[];keep();dr
 recent=recent.filter(r=>{try{return new URL(r).protocol==='https:'}catch{return false}});
 {const v=has(),n=$('#state');n.className=v&&!old(v)?'':'off';n.innerHTML=!v?'The extension isn\'t in this Chrome yet. <a href="#setup">Set it up</a>, then reload this page.':old(v)?'Your extension is out of date. <a href="#setup">Get the new one</a>, or press its reload arrow in chrome://extensions.':'Extension connected.'}
 check();draw();
+// A tab left open gets the newest version by itself, keeping a link you have typed.
+try{const k=sessionStorage.getItem('typed');if(k){sessionStorage.removeItem('typed');url.value=k;check()}}catch{}
+const fresh=async()=>{try{const v=(await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text()).match(/NEW='([\d.]+)'/)?.[1];
+  if(v&&v!==NEW&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);sessionStorage.setItem('typed',url.value.trim());location.reload()}}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setInterval(fresh,300000);fresh();
 }</script>
 </body></html>
