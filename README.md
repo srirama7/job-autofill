@@ -1,6 +1,6 @@
 # Job Autofill
 
-Paste a job link and a Chrome extension fills in the application from your own profile, then stops for you to check and submit.
+Paste a job link and a Chrome extension fills in the application from your own profile. It can also submit for you if you turn that on; you get 8 seconds to stop each one.
 
 **Website:** https://srirama7.github.io/job-autofill/
 
