@@ -21,7 +21,7 @@ input::placeholder{color:#5d6787}
 .btn[aria-disabled=true]{background:#28356a;color:var(--dim);cursor:default}
 .btn.two2{background:var(--teal)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-#msg{min-height:1.55em}#msg.bad{color:#ffb3a5}
+#state{font-weight:600;color:var(--teal)}#state.off{color:var(--yel)}#msg{min-height:1.55em}#msg.bad{color:#ffb3a5}
 .form{display:grid;gap:3px;border-radius:12px;overflow:hidden;color:#fff;font-size:15px}
 .form div{display:flex;justify-content:space-between;gap:14px;padding:13px 16px}
 .form span:last-child{text-align:end;font-weight:600}
@@ -39,10 +39,11 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
   <div class="stackd">
     <h1>Paste a job link. Get the form filled.</h1>
     <p class="lead">The job opens in a new tab. Press <b>Fill it</b> there, and your profile and resume go in. You check it and submit.</p>
+    <p id="state" role="status"></p>
     <form id="f" class="stackd">
       <div><label for="url">Job link</label><input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"></div>
       <div><a class="btn" id="go" aria-disabled="true" target="_blank" rel="noopener">Open and fill</a></div>
-      <p id="msg" role="status">Works with Workday, Greenhouse, Lever, Ashby and Workable links.</p>
+      <p id="msg" role="status">Works with Workday, Oracle, Greenhouse, Lever, Ashby and most company career pages.</p>
     </form>
     <div id="recent" hidden><b>Recent jobs</b><ul></ul><button class="txt" id="clear" type="button">Clear list</button></div>
   </div>
@@ -57,7 +58,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
     <p class="cap">Example with made-up details.</p>
   </div>
 </div></section>
-<section class="band deep"><div class="in two" style="align-items:start">
+<section class="band deep" id="setup"><div class="in two" style="align-items:start">
   <div class="stackd">
     <h2>Set it up once</h2>
     <p class="lead">A web page can't type into another site, so a Chrome extension does the filling. You need Chrome on a computer.</p>
@@ -73,7 +74,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
     <h2>What to expect</h2>
     <dl>
       <div><dt>No panel on the job page?</dt><dd>Press the Job Autofill icon in Chrome's toolbar.</dd></div>
-      <div><dt>Another company's site</dt><dd>Paste the link into the extension's own page. Chrome asks permission once for each site.</dd></div>
+      <div><dt>A site you haven't used before</dt><dd>The extension opens with your link ready. Press <b>Fill application</b>, then <b>Allow</b>. Chrome asks once for each site.</dd></div>
       <div><dt>LinkedIn and Indeed</dt><dd>Not supported, as they don't allow automatic applying. Use their "Apply on company site" link.</dd></div>
       <div><dt>Sign-in and security checks</dt><dd>You do these. Passwords are never read or saved.</dd></div>
       <div><dt>Your details</dt><dd>Kept in your Chrome, and entered only on applications you start.</dd></div>
@@ -82,7 +83,10 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
 </div></section>
 <script>{
 const $=s=>document.querySelector(s),url=$('#url'),go=$('#go'),msg=$('#msg'),first=msg.textContent;
-const OK=/(^|\.)(myworkdayjobs|myworkdaysite|greenhouse|lever|ashbyhq|workable)\.(com|io|co)$/i;
+const OK=/(^|\.)(myworkdayjobs|myworkdaysite|greenhouse|lever|ashbyhq|workable|oraclecloud)\.(com|io|co)$/i;
+// The extension marks this page when it is installed.
+const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.2.0';
+const old=v=>v.split('.').map(Number).reduce((d,n,i)=>d||n-NEW.split('.')[i],0)<0;
 let recent=[];try{recent=JSON.parse(localStorage.getItem('recent'))||[]}catch{}
 const keep=()=>{try{localStorage.setItem('recent',JSON.stringify(recent))}catch{}};
 const target=u=>{const x=new URL(u);x.hash='jobautofill';return x.href};
@@ -92,19 +96,24 @@ function check(){
     if(!h)t='That is not a full link yet. It should start with https://';
     else if(/(^|\.)(linkedin|indeed)\./i.test(h))t='LinkedIn and Indeed don\'t allow automatic applying. Open the job there, choose "Apply on company site" and paste that link.';
     else if(/(^|\.)smartrecruiters\.com$/i.test(h))t='SmartRecruiters forms aren\'t supported yet.';
-    else if(!OK.test(h))t='For '+h+', press the Job Autofill icon in Chrome\'s toolbar and paste the link there. Chrome needs your permission for that site first.';
+    else if(!has())t='First add the extension to this Chrome (steps below), then reload this page.';
+    else if(!OK.test(h)){ok=true;t='Ready. The extension will open with this link. Press "Fill application" there, and Chrome will ask to allow '+h+'.'}
     else{ok=true;t='Ready. In the new tab, press "Fill it".'}}
   msg.textContent=t;msg.className=v&&!ok?'bad':'';go.setAttribute('aria-disabled',!ok);
-  if(ok)go.href=target(v);else go.removeAttribute('href');
+  if(ok)go.href=OK.test(h)?target(v):v;else go.removeAttribute('href');
 }
 function draw(){
   $('#recent').hidden=!recent.length;
-  $('#recent ul').replaceChildren(...recent.map(r=>{const li=document.createElement('li'),a=document.createElement('a');a.href=target(r);a.target='_blank';a.rel='noopener';
+  $('#recent ul').replaceChildren(...recent.map(r=>{const li=document.createElement('li'),a=document.createElement('a');a.href=OK.test(new URL(r).hostname)?target(r):r;a.onclick=e=>{if(hand(r))e.preventDefault()};a.target='_blank';a.rel='noopener';
     const u=new URL(r);a.textContent=u.hostname.split('.')[0]+': '+decodeURI(u.pathname.split('/').filter(Boolean).pop()||'').replace(/[-_]+/g,' ');li.append(a);return li}));
 }
-go.addEventListener('click',()=>{if(!go.href)return;const v=url.value.trim();recent=[v,...recent.filter(x=>x!==v)].slice(0,8);keep();setTimeout(()=>{url.value='';check();draw()},300)});
+// A site Chrome hasn't been allowed on yet goes to the extension, which asks for it.
+const hand=v=>{if(OK.test(new URL(v).hostname))return false;document.dispatchEvent(new CustomEvent('job-autofill-open',{detail:v}));return true};
+go.addEventListener('click',e=>{if(!go.href)return;const v=url.value.trim();if(hand(v))e.preventDefault();recent=[v,...recent.filter(x=>x!==v)].slice(0,8);keep();setTimeout(()=>{url.value='';check();draw()},300)});
 $('#f').addEventListener('submit',e=>{e.preventDefault();if(go.href)go.click()});
 url.addEventListener('input',check);$('#clear').onclick=()=>{recent=[];keep();draw()};
-recent=recent.filter(r=>{try{return OK.test(new URL(r).hostname)}catch{return false}});check();draw();
+recent=recent.filter(r=>{try{return new URL(r).protocol==='https:'}catch{return false}});
+{const v=has(),n=$('#state');n.className=v&&!old(v)?'':'off';n.innerHTML=!v?'The extension isn\'t in this Chrome yet. <a href="#setup">Set it up</a>, then reload this page.':old(v)?'Your extension is out of date. <a href="#setup">Get the new one</a>, or press its reload arrow in chrome://extensions.':'Extension connected.'}
+check();draw();
 }</script>
 </body></html>
