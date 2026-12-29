@@ -84,7 +84,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
 <script>{
 const $=s=>document.querySelector(s),url=$('#url'),go=$('#go'),msg=$('#msg'),first=msg.textContent;
 // The extension marks this page when it is installed.
-const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.4.2';
+const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.4.4';
 const old=v=>v.split('.').map(Number).reduce((d,n,i)=>d||n-NEW.split('.')[i],0)<0;
 let recent=[];try{recent=JSON.parse(localStorage.getItem('recent'))||[]}catch{}
 const keep=()=>{try{localStorage.setItem('recent',JSON.stringify(recent))}catch{}};
