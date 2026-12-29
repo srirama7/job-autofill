@@ -43,7 +43,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
     <form id="f" class="stackd">
       <div><label for="url">Job link</label><input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"></div>
       <div><a class="btn" id="go" aria-disabled="true" target="_blank" rel="noopener">Start applying</a></div>
-      <p id="msg" role="status">Works with Workday, Oracle, Greenhouse, Lever, Ashby and most company career pages.</p>
+      <p id="msg" role="status">Works with Workday, Oracle, SAP SuccessFactors, Greenhouse, Lever, Ashby and most company career pages.</p>
     </form>
     <div id="recent" hidden><b>Recent jobs</b> <span class="cap">(links only, does not apply again)</span><ul></ul><button class="txt" id="clear" type="button">Clear list</button></div>
   </div>
@@ -76,7 +76,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
       <div><dt>Automatic submitting</dt><dd>Turn it on in the extension. You get 8 seconds to stop each one. It asks first if a required answer is missing.</dd></div>
       <div><dt>A site you haven't used before</dt><dd>The extension opens with your link ready. Press <b>Fill application</b>, then <b>Allow</b>. To skip this for good, press <b>Allow all sites</b> there.</dd></div>
       <div><dt>LinkedIn and Indeed</dt><dd>Not supported, as they don't allow automatic applying. Use their "Apply on company site" link.</dd></div>
-      <div><dt>Sign-in and security checks</dt><dd>You do these. Passwords are never read or saved.</dd></div>
+      <div><dt>Sign-in and security checks</dt><dd>You do these. A password you type is never saved. If you turn it on, the extension can create a new password for a new account and keep it on your computer.</dd></div>
       <div><dt>Your details</dt><dd>Kept in your Chrome, and entered only on applications you start.</dd></div>
     </dl>
   </div>
@@ -84,7 +84,7 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
 <script>{
 const $=s=>document.querySelector(s),url=$('#url'),go=$('#go'),msg=$('#msg'),first=msg.textContent;
 // The extension marks this page when it is installed.
-const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.3.0';
+const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.4.0';
 const old=v=>v.split('.').map(Number).reduce((d,n,i)=>d||n-NEW.split('.')[i],0)<0;
 let recent=[];try{recent=JSON.parse(localStorage.getItem('recent'))||[]}catch{}
 const keep=()=>{try{localStorage.setItem('recent',JSON.stringify(recent))}catch{}};

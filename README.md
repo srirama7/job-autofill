@@ -4,7 +4,7 @@ Paste a job link and a Chrome extension fills in the application from your own p
 
 **Website:** https://srirama7.github.io/job-autofill/
 
-Works with Workday, Oracle, Greenhouse, Lever, Ashby and most company career pages. LinkedIn and Indeed are not supported, because they do not allow automatic applying.
+Works with Workday, Oracle, SAP SuccessFactors, Greenhouse, Lever, Ashby and most company career pages. LinkedIn and Indeed are not supported, because they do not allow automatic applying.
 
 ## Install
 1. Download `job-autofill.zip` and unzip it.
