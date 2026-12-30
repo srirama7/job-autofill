@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Job Autofill</title><meta name="description" content="Paste a job link to open it and have the application filled in from your own profile by a Chrome extension.">
+<title>Job Autofill</title><meta name="description" content="Paste a job link to open it and have the application filled in from your own profile. No browser extension.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b4fd8'/%3E%3Cpath d='M8 9h16v4H8z' fill='%234fc1c6'/%3E%3Cpath d='M8 16h16v7H8z' fill='%23f7e463'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap">
 <style>
@@ -38,14 +38,12 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
 <section class="band top"><div class="in two">
   <div class="stackd">
     <h1>Paste a job link. It applies for you.</h1>
-    <p class="lead">It starts as soon as you paste. The extension opens the job and fills it in from your profile and resume. With automatic submitting turned on, it sends it too.</p>
-    <p id="state" role="status"></p>
-    <form id="f" class="stackd">
+    <p class="lead">Job Autofill is a website that runs on your own computer. It opens the job in its own background browser, fills it in from your profile and resume, and shows you the page live. No extension and no browser permissions.</p>
+    <form id="f" class="stackd" novalidate>
       <div><label for="url">Job link</label><input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://"></div>
-      <div><a class="btn" id="go" aria-disabled="true" target="_blank" rel="noopener">Start applying</a></div>
+      <div><button class="btn">Open in Job Autofill</button></div>
       <p id="msg" role="status">Works with Workday, Oracle, SAP SuccessFactors, Greenhouse, Lever, Ashby and most company career pages.</p>
     </form>
-    <div id="recent" hidden><b>Recent jobs</b> <span class="cap">(links only, does not apply again)</span><ul></ul><button class="txt" id="clear" type="button">Clear list</button></div>
   </div>
   <div>
     <div class="form" aria-label="Example of a filled application">
@@ -61,63 +59,34 @@ dl{margin:0;display:grid;gap:3px;border-radius:12px;overflow:hidden}dl div{displ
 <section class="band deep" id="setup"><div class="in two" style="align-items:start">
   <div class="stackd">
     <h2>Set it up once</h2>
-    <p class="lead">A web page can't type into another site, so a Chrome extension does the filling. You need Chrome on a computer.</p>
+    <p class="lead">You need a Windows computer with Microsoft Edge or Google Chrome.</p>
     <ol>
-      <li>Download the extension and unzip it.</li>
-      <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
-      <li>Press <b>Load unpacked</b> and choose the <code>job-autofill</code> folder.</li>
+      <li>Install <a href="https://nodejs.org/">Node.js</a>, version 20 or newer.</li>
+      <li>Download Job Autofill and unzip it.</li>
+      <li>Double-click <code>Start Job Autofill.cmd</code>. Job Autofill opens in your browser at <code>http://localhost:4747</code>.</li>
       <li>Fill in your profile, add your resume and save.</li>
     </ol>
-    <div><a class="btn two2" id="dl" href="job-autofill.zip" download>Download extension</a></div>
+    <div><a class="btn two2" id="dl" href="job-autofill.zip" download>Download Job Autofill</a></div>
   </div>
   <div class="stackd">
     <h2>What to expect</h2>
     <dl>
-      <div><dt>Automatic submitting</dt><dd>Turn it on in the extension. You get 8 seconds to stop each one. It asks first if a required answer is missing.</dd></div>
-      <div><dt>Any company's site</dt><dd>Adding the extension lets it work on every https site, so Chrome doesn't ask each time. It only fills in jobs you start.</dd></div>
+      <div><dt>Your computer must be on</dt><dd>The filling happens there, and your details stay there. They are entered only on applications you start.</dd></div>
+      <div><dt>Automatic submitting</dt><dd>Turn it on in Job Autofill. You get 8 seconds to stop each one. It asks first if a required answer is missing.</dd></div>
+      <div><dt>Sign-in and security checks</dt><dd>You do these on the live page. Some sites may refuse a background browser. Apply to those yourself.</dd></div>
       <div><dt>LinkedIn and Indeed</dt><dd>Not supported, as they don't allow automatic applying. Use their "Apply on company site" link.</dd></div>
-      <div><dt>Sign-in and security checks</dt><dd>You do these. A password you type is never saved. If you turn it on, the extension can create a new password for a new account and keep it on your computer.</dd></div>
-      <div><dt>Your details</dt><dd>Kept in your Chrome, and entered only on applications you start.</dd></div>
     </dl>
   </div>
 </div></section>
 <script>{
-const $=s=>document.querySelector(s),url=$('#url'),go=$('#go'),msg=$('#msg'),first=msg.textContent;
-// The extension marks this page when it is installed.
-const has=()=>document.documentElement.dataset.jobAutofill,NEW='1.4.4';
-const old=v=>v.split('.').map(Number).reduce((d,n,i)=>d||n-NEW.split('.')[i],0)<0;
-let recent=[];try{recent=JSON.parse(localStorage.getItem('recent'))||[]}catch{}
-const keep=()=>{try{localStorage.setItem('recent',JSON.stringify(recent))}catch{}};
-function check(){
-  const v=url.value.trim();let ok=false,t=first,h='';
-  if(v){try{const u=new URL(v);h=u.protocol==='https:'?u.hostname:''}catch{}
-    if(!h)t='That is not a full link yet. It should start with https://';
-    else if(/(^|\.)(linkedin|indeed)\./i.test(h))t='LinkedIn and Indeed don\'t allow automatic applying. Open the job there, choose "Apply on company site" and paste that link.';
-    else if(/(^|\.)smartrecruiters\.com$/i.test(h))t='SmartRecruiters forms aren\'t supported yet.';
-    else if(!has()||old(has()))t=has()?'Your extension is out of date. Reload it in chrome://extensions, then reload this page.':'This browser doesn\'t have the extension. If you have a Job Autofill icon on your desktop, open that. Otherwise add the extension (steps below), then reload this page.';
-    else{ok=true;t='Ready to start.'}}
-  msg.textContent=t;msg.className=v&&!ok?'bad':'';go.setAttribute('aria-disabled',!ok);
-  if(ok)go.href=v;else go.removeAttribute('href');
-}
-function draw(){
-  $('#recent').hidden=!recent.length;
-  $('#recent ul').replaceChildren(...recent.map(r=>{const li=document.createElement('li'),a=document.createElement('a');a.href=r;a.target='_blank';a.rel='noopener';
-    const u=new URL(r);a.textContent=u.hostname.split('.')[0]+': '+decodeURI(u.pathname.split('/').filter(Boolean).pop()||'').replace(/[-_]+/g,' ');li.append(a);return li}));
-}
-const start=v=>{recent=[v,...recent.filter(x=>x!==v)].slice(0,8);keep();draw();document.dispatchEvent(new CustomEvent('job-autofill-open',{detail:v}))};
-const run=()=>{if(!go.href)return;const v=url.value.trim();url.value='';check();msg.textContent='Starting...';start(v)};
-document.addEventListener('job-autofill-reply',e=>{const r=JSON.parse(e.detail);msg.className=r.error?'bad':'';msg.textContent=r.error||(r.asked?'Chrome needs your permission for that site. Press "Fill application" in the tab that opened.':'Started. Watch it in the new tab.')});
-go.addEventListener('click',e=>{e.preventDefault();run()});
-url.addEventListener('paste',()=>setTimeout(()=>{check();run()},0));
-$('#f').addEventListener('submit',e=>{e.preventDefault();run()});
-url.addEventListener('input',check);$('#clear').onclick=()=>{recent=[];keep();draw()};
-recent=recent.filter(r=>{try{return new URL(r).protocol==='https:'}catch{return false}});
-{const v=has(),n=$('#state');n.className=v&&!old(v)?'':'off';n.innerHTML=!v?'The extension isn\'t in this Chrome yet. <a href="#setup">Set it up</a>, then reload this page.':old(v)?'Your extension is out of date. <a href="#setup">Get the new one</a>, or press its reload arrow in chrome://extensions.':'Extension connected.'}
-check();draw();
-// A tab left open gets the newest version by itself, keeping a link you have typed.
-try{const k=sessionStorage.getItem('typed');if(k){sessionStorage.removeItem('typed');url.value=k;check()}}catch{}
+const $=s=>document.querySelector(s),url=$('#url'),msg=$('#msg'),NEW='2.0.0';
+$('#f').addEventListener('submit',e=>{e.preventDefault();let ok=false;try{ok=new URL(url.value.trim()).protocol==='https:'}catch{}
+  msg.className=ok?'':'bad';if(!ok){msg.textContent='That is not a full link yet. It should start with https://';return}
+  msg.textContent='Opened in a new tab. If that tab says it can\'t connect, start Job Autofill on this computer first, then press the button again.';
+  window.open('http://localhost:4747/#url='+encodeURIComponent(url.value.trim()),'_blank','noopener')});
+// A tab left open gets the newest version by itself.
 const fresh=async()=>{try{const v=(await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text()).match(/NEW='([\d.]+)'/)?.[1];
-  if(v&&v!==NEW&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);sessionStorage.setItem('typed',url.value.trim());location.reload()}}catch{}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setInterval(fresh,300000);fresh();
+  if(v&&v!==NEW&&!url.value&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);location.reload()}}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});fresh();
 }</script>
 </body></html>
